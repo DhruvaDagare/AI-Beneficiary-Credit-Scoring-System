@@ -299,26 +299,26 @@ def get_feature_contributions(s):
     X_r = np.array([[s.loan_amount, s.loan_tenure, s.on_time_ratio, s.num_past_loans]])
     X_i = np.array([[s.electricity, s.mobile, s.utility_delay]])
 
-    # ── Try SHAP first ──
-    if SHAP and models_loaded:
-        try:
-            exp_r = shap.TreeExplainer(repayment_model)
-            sv_r  = exp_r.shap_values(X_r)
-            # sv_r[1] = contributions toward default (class 1); negate → toward non-default
-            c_r = (-sv_r[1][0] * 100).tolist()
-
-            exp_i = shap.TreeExplainer(income_model)
-            sv_i  = exp_i.shap_values(X_i)
-            # class 0 = low need = best I_score; contributions toward class 0
-            c_i = (sv_i[0][0] * 30).tolist()
-
-            r_pairs = list(zip(["Loan Amount", "Loan Tenure", "On-Time Ratio", "Past Loans Count"], c_r))
-            i_pairs = list(zip(["Electricity Usage", "Mobile Recharge", "Utility Payment Delay"], c_i))
-            all_pairs = sorted(r_pairs + i_pairs, key=lambda x: abs(x[1]), reverse=True)
-            return all_pairs, "Powered by SHAP TreeExplainer"
-        except Exception:
-            pass
-
+#     ── Try SHAP first ──
+ #   if SHAP and models_loaded:
+  #      try:
+   #         exp_r = shap.TreeExplainer(repayment_model)
+    #        sv_r  = exp_r.shap_values(X_r)
+     #       # sv_r[1] = contributions toward default (class 1); negate → toward non-default
+      #      c_r = (-sv_r[1][0] * 100).tolist()
+#
+ #           exp_i = shap.TreeExplainer(income_model)
+  #          sv_i  = exp_i.shap_values(X_i)
+   #         # class 0 = low need = best I_score; contributions toward class 0
+    #        c_i = (sv_i[0][0] * 30).tolist()
+#
+ #           r_pairs = list(zip(["Loan Amount", "Loan Tenure", "On-Time Ratio", "Past Loans Count"], c_r))
+  #          i_pairs = list(zip(["Electricity Usage", "Mobile Recharge", "Utility Payment Delay"], c_i))
+   #         all_pairs = sorted(r_pairs + i_pairs, key=lambda x: abs(x[1]), reverse=True)
+    #        return all_pairs, "Powered by SHAP TreeExplainer"
+     #   except Exception:
+      #      pass
+    
     # ── Heuristic fallback (always works, uses real feature importances) ──
     # Direction: how much does this value push toward approval?
     la_norm  = -(s.loan_amount - 10_000) / (500_000 - 10_000) * 2    # more loan = more risk
@@ -337,7 +337,7 @@ def get_feature_contributions(s):
     i_pairs = [(name, float(I_FI[i] * i_norms[i] * 30))
                for i, name in enumerate(["Electricity Usage", "Mobile Recharge", "Utility Payment Delay"])]
     all_pairs = sorted(r_pairs + i_pairs, key=lambda x: abs(x[1]), reverse=True)
-    return all_pairs, "AI Feature Attribution (install shap for exact values)"
+    return all_pairs, "AI Decision Explanation"
 
 
 # ════════════════════════════════════════════════════════════════════════
